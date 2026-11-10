@@ -3,17 +3,17 @@
  * Plugin Name: Prime Cache – Page Cache on Activation & One-Click Speed Optimization
  * Plugin URI:  https://raplsworks.com/plugins/prime-cache/
  * Description: Page caching that works the moment you activate it, plus one-click speed tuning. Runs on shared hosting without editing wp-config.php.
- * Version: 1.10.65
+ * Version: 1.10.66
+ * Requires PHP: 8.2
  * Author: rapls
  * Author URI:  https://raplsworks.com/
  * License: GPL-2.0-or-later
  * Text Domain: prime-cache
- * Domain Path: /languages
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PRIME_CACHE_VERSION', '1.10.65' );
+define( 'PRIME_CACHE_VERSION', '1.10.66' );
 define( 'PRIME_CACHE_FILE', __FILE__ );
 define( 'PRIME_CACHE_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -312,8 +312,8 @@ function prime_cache_get_settings( $force = false ) {
  * No load_plugin_textdomain(). The catalogue is not shipped any more:
  * WordPress.org builds it from translate.wordpress.org and serves it into
  * wp-content/languages/plugins/, where core's just-in-time loader finds it
- * without being asked. The sources stay in languages/ for the translator and
- * are export-ignored out of the package.
+ * without being asked. The plugin has no languages/ folder; the translations
+ * live only on translate.wordpress.org.
  *
  * The two windows this call used to cover are now simply uncovered, and that
  * was the trade accepted when the bundle was dropped: strings newer than the
