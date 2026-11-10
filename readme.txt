@@ -1,0 +1,418 @@
+=== Prime Cache ===
+
+Contributors: rapls
+Tags: cache, page cache, performance, speed, optimization
+Requires at least: 5.8
+Tested up to: 7.0
+Stable tag: 1.10.30
+Requires PHP: 7.4
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Fast page caching that works out of the box — no wp-config.php edits. Plus WebP conversion, lazy load, minify, defer/delay JS, and preloading.
+
+== Description ==
+
+Prime Cache is a lightweight performance plugin for WordPress. Page caching works immediately after activation — no wp-config.php edits, no manual setup. It also provides browser cache headers, file optimization (minify, defer, delay), lazy loading, WebP conversion, cache preloading, and automatic cache purge.
+
+For site owners who want the fastest possible path, the settings screen shows an optional one-line `WP_CACHE` snippet that upgrades serving to drop-in mode, where cached pages are served before WordPress core even loads. Adding it is entirely optional and entirely manual — the plugin never writes to wp-config.php.
+
+= Free Features =
+
+* Page Cache
+* Browser Cache Headers
+* .htaccess Optimization
+* Gzip Compression
+* 404 Page Caching
+* HTML / CSS / JavaScript Minification
+* Inline Small CSS
+* Defer JavaScript
+* Delay JavaScript
+* Google Fonts display=swap
+* Lazy Load
+* WebP Conversion
+* Image Resize on Upload
+* EXIF Data Removal
+* Bulk WebP Optimization
+* Cache Preloading for homepage, public posts, and public taxonomies
+* Link Prefetching
+* Performance Tweaks (disable emoji, jQuery Migrate, embeds, and other WordPress bloat)
+* Automatic Cache Purge on content changes
+* Security Headers
+* Import / Export
+* WP-CLI Support
+
+= Optional Add-on Features =
+
+Prime Cache Pro, a separate add-on sold on the author's website (https://raplsworks.com/plugins/prime-cache/), extends the free plugin. It is not required for the free plugin to work:
+
+* AVIF conversion (on top of the shared WebP engine)
+* Critical CSS and Remove Unused CSS
+* CDN URL rewriting
+* Cloudflare, Sucuri, and Varnish integration
+* Object Cache backends (APCu / Redis / Memcached)
+* Sitemap-based cache preloading
+* Database cleanup
+* Heartbeat control
+* Self-hosted Google Fonts and Google Analytics
+
+= Internationalization =
+
+* English (source)
+* Japanese translation included (WordPress Translation Style Guide compliant)
+* Translation-ready with .pot template
+
+= Documentation =
+
+Full documentation for every setting and every behavior:
+
+* Free Manual (English): https://raplsworks.com/prime-cache-free-manual-en/
+* Free 版マニュアル (日本語): https://raplsworks.com/prime-cache-free-manual-ja/
+* Pro Manual (English): https://raplsworks.com/prime-cache-manual-pro-en/
+* Pro 版マニュアル (日本語): https://raplsworks.com/prime-cache-manual-pro-ja/
+
+== External services ==
+
+The free Prime Cache plugin does not connect to any external service. No data is sent to any third party at any time by the free plugin.
+
+The following third-party hostnames appear inside the plugin's source code as **string literals only**, and the plugin never makes outbound requests to them:
+
+* `googletagmanager.com`, `google-analytics.com`, `connect.facebook.net`, `widget.intercom.io`, `embed.tawk.to` — listed in `includes/class-file-optimizer.php` as URL-pattern presets for the "Delay JS" feature. They are used **only** to recognize third-party scripts already present on the page (added by other plugins or the theme) and to defer their execution until first user interaction. The plugin itself does not load, fetch, or embed any of these services.
+* `cdnjs.cloudflare.com` — referenced **only** in code comments and admin-screen help text describing how some themes (e.g. Cocoon) replace bundled jQuery with a CDN version. The plugin does not call or include any resource from this host.
+
+If you install the optional Prime Cache Pro add-on, that separate plugin documents its own external service usage in its own readme — Prime Cache (free) on its own makes no outbound calls.
+
+== Why the page-cache drop-in keeps an open output buffer ==
+
+Page-cache plugins must capture the entire rendered HTML response so the body can be written to disk before the browser receives it. `dropins/page-cache.php` opens an `ob_start()` early in the request and lets PHP flush the buffer naturally at request shutdown — the captured body is written to the cache file inside the buffer callback. The buffer is deliberately not closed mid-request; doing so would either truncate the cached body or break the capture for plugins/themes that emit their last output during shutdown. This matches the design of every other major page-cache plugin (WP Super Cache, W3 Total Cache, WP Rocket, Cache Enabler, etc.). The HTML transformation pipeline in `includes/class-html-pipeline.php` follows the same pattern for the same reason.
+
+== Installation ==
+
+1. Go to Plugins > Add New in your WordPress admin and search for "Prime Cache", then click Install Now (or upload the `prime-cache` folder to `/wp-content/plugins/`)
+2. Activate the plugin through the 'Plugins' menu in WordPress
+3. Go to Prime Cache in the admin menu
+4. The Dashboard tab shows an overview of all features
+5. Enable Page Cache in the Page Cache tab to get started — no wp-config.php changes are needed
+
+= Quick Start =
+
+1. **Page Cache tab** - Enable page caching and .htaccess optimization
+2. **File Optimization tab** - Enable HTML, CSS, and JS minification
+3. **Media tab** - Enable lazy loading and WebP conversion
+4. **Preload tab** - Enable cache preloading and link prefetching
+
+== Screenshots ==
+
+1. Dashboard - Cache hit rate, quick actions, and system / feature status
+2. Page Cache - General settings: mobile cache, gzip compression, .htaccess optimization, and 404 caching
+3. File Optimization - HTML/CSS/JS minification and optimization settings
+4. Media - Lazy load settings for images, iframes, and videos
+5. Preload - Cache preloading settings
+6. Cache Control - Ignored and cached query parameter controls
+7. Auto Purge - Automatic purge triggers
+8. Tools - Optimization presets, import/export, and system information
+
+== Frequently Asked Questions ==
+
+= What are the server requirements? =
+
+WordPress 5.8+, PHP 7.4+. For WebP conversion, the GD or Imagick PHP extension is required.
+
+= Is Prime Cache compatible with other caching plugins? =
+
+No. Running multiple caching plugins causes conflicts. Prime Cache automatically detects and warns about 14 known caching plugins. Deactivate other caching plugins before using Prime Cache.
+
+= Does it work with Nginx? =
+
+Yes. Page caching, file optimization, media optimization, and all PHP-based features work on any server. The .htaccess optimization feature is Apache-specific but can be disabled on Nginx.
+
+= Does it support WooCommerce? =
+
+Yes. WooCommerce cart, checkout, and account pages are automatically excluded from caching. Additional WooCommerce optimizations include disabling scripts on non-WC pages and disabling cart fragments AJAX.
+
+= How do I clear the cache? =
+
+Multiple ways: Admin bar menu (10+ options), Dashboard quick actions, WP-CLI commands (`wp prime-cache flush`), or automatic purge triggers.
+
+= Can I disable cache for a specific page? =
+
+Yes. Edit the post/page and check "Disable cache for this page" in the Prime Cache metabox in the sidebar.
+
+= Does the .htaccess fast-path work for all requests? =
+
+The .htaccess fast-path serves cached pages without loading PHP for maximum speed. It requires: lowercase Host header, no query string (unless cache_query_strings is disabled), no Vary Cookies, ASCII-safe URL paths, and GET requests only. Requests that don't match these conditions are served via the PHP drop-in, which is still very fast but not zero-PHP.
+
+= Does it support WordPress multisite? =
+
+Page caching is not supported on multisite installations. Other features (file optimization, lazy load, image optimization, etc.) work normally on multisite.
+
+= How does the image optimization work? =
+
+On upload (if auto-convert is enabled), JPG/PNG images are converted to WebP. All thumbnail sizes are also converted. WebP is served to supporting browsers via .htaccess rewrite rules, picture tags, or URL rewriting.
+
+= Is it safe to enable all optimizations? =
+
+Start with page caching and basic file optimization. Test your site after each change. JavaScript defer and delay may affect some themes or plugins — test thoroughly.
+
+= Does Prime Cache send data to external services? =
+
+No. The free plugin does not send your data or API requests to any third-party service. Cache preloading only requests URLs on your own site. Some optional features may add browser resource hints (such as preconnect) for external assets your site already uses, but Prime Cache itself does not transmit data to external services.
+
+= Does Prime Cache modify wp-config.php? =
+
+Never. Prime Cache does not write to wp-config.php under any circumstances. Page caching works immediately after activation in standard mode — the plugin serves cached pages itself, skipping the theme, database queries, and template rendering. Optionally, you can add `define( 'WP_CACHE', true );` to wp-config.php yourself to enable drop-in mode, where cached pages are served before WordPress core even loads (the fastest possible path). This step is entirely optional and entirely in your hands: the plugin only detects the constant, and never adds, changes, or removes it.
+
+== Changelog ==
+
+= 1.10.30 =
+* Fixed: after turning gzip compression off, a leftover .gz cache variant could keep serving older content than the regenerated HTML until cleanup. The drop-in now serves the .gz variant only when gzip is enabled in the current settings and the .gz file is at least as new as the HTML it mirrors.
+* Fixed: cache statistics and the hourly cleanup no longer risk a fatal error when a cache subdirectory becomes unreadable mid-scan; the scans are exception-guarded (partial stats are shown, and the cleanup retries on its next run).
+* Fixed: uninstall now also removes the prime_cache_config_schema option.
+* Clarified: the Cache 404 Pages setting description now notes the disk-usage trade-off on sites exposed to random-URL scans.
+* Improved: the standard-mode notice now includes collapsible step-by-step instructions for editing wp-config.php (file location, backup, the exact line to change or add, and how to verify).
+* Listing: refreshed the description, installation steps, and screenshots for the WordPress.org plugin directory.
+
+= 1.10.29 =
+* Zero-configuration caching: page caching now works immediately after activation with no wp-config.php change. When the optional `WP_CACHE` drop-in constant is not present, the plugin serves cached pages itself in a new standard mode (WordPress core loads, but the theme, queries, and rendering are skipped). Adding `define( 'WP_CACHE', true );` manually upgrades serving to the faster drop-in mode.
+* wp-config.php is never written: all code that edited wp-config.php has been removed (including the 1.10.28 one-click consent button). The settings screen shows the optional line to add manually; deactivation and uninstall no longer touch the file. This addresses WordPress.org review feedback.
+* Object cache drop-in install moved to the optional add-on: the free plugin no longer generates or writes wp-content/object-cache.php; it only removes its own signed drop-in. Installing a backend (APCu / Redis / Memcached) is delegated to the add-on.
+
+= 1.10.28 =
+* Privacy/consent: Prime Cache no longer edits wp-config.php automatically. Enabling page caching requires the standard `define( 'WP_CACHE', true );` drop-in constant; the plugin now asks for the site owner's explicit permission first. After activation an admin notice offers a one-click button to add the line (or shows the snippet so you can add it yourself), and the self-heal path only (re)writes the line after that approval has been recorded. Deactivation still removes only Prime Cache's own tagged line. This addresses WordPress.org review feedback.
+
+= 1.10.27 =
+* Hardening: advanced-cache.php is now produced by copying a bundled drop-in template (`dropins/advanced-cache.tpl.php`) and substituting this install's resolved paths, instead of assembling executable PHP from a string. The copied file is rewritten once on upgrade. WordPress includes the drop-in before plugin-location constants exist, so the loader path is still baked in at copy time.
+* Hardening: The image optimizer's "convert a file by path" guard now confines files to WordPress-managed locations resolved through their own APIs (WP_CONTENT_DIR, the plugins directory, get_theme_root(), and wp_get_upload_dir()), plus any configured custom include directories, instead of assuming everything lives under ABSPATH. This keeps the check working when themes, plugins, or uploads have been relocated outside the WordPress root.
+
+= 1.10.26 =
+* Hardening: The drop-in's JSON config now lives under `wp-content/cache/prime-cache-config/` (a sanctioned cache location, alongside the page-cache and file-optimizer directories) instead of `wp-content/prime-cache-config/`. It is kept separate from the page-cache directory so a cache purge never removes the drop-in's settings. On upgrade the config is regenerated at the new path, advanced-cache.php is rewritten to point there, and the old directory is fully swept — every legacy format this install wrote there (install-keyed, AUTH_SALT-keyed, plain, and the earliest host-named files) is removed, and the directory itself is dropped once no co-resident install's config remains. Settings remain stored canonically via the Settings API.
+
+= 1.10.25 =
+* Hardening: The pre-WordPress page-cache drop-in now reads its settings from a non-executable JSON data file (`site-config-*.json`) instead of a generated PHP file. Settings remain stored canonically via the Settings API; the JSON file only mirrors the subset the drop-in needs before WordPress (and the options API) is available. Existing PHP config files are regenerated on upgrade and removed. A deny-all `.htaccess` and `index.html` are added to the config directory as defence in depth (the data contains no secrets).
+* Hardening: URL-to-path and path-to-URL resolution now route through shared, relocation-aware mappers built on wp_get_upload_dir(), content_url(), plugins_url(), and home_url() instead of assuming everything lives directly under ABSPATH. WebP conversion, CSS inline/minify, and media optimization keep working when wp-content or uploads has been relocated, and external hosts and path-traversal are rejected.
+* Hardening: The advanced-cache.php generator's fallback drop-in path is derived from plugin_dir_path() (the plugin's own location) rather than a hardcoded wp-content/plugins path.
+* Docs: Reworded the Local jQuery help text and a code comment so they no longer name a specific CDN host. The free plugin never loads files from a remote host; the Local jQuery feature only re-points an existing handle back to WordPress core.
+
+= 1.10.24 =
+* Hardening: Prefixed the three image-conversion AJAX actions (`pc_img_scan` / `pc_img_batch` / `pc_img_stats` are now `prime_cache_img_*`), the bulk-convert nonce (`pc_img_nonce` -> `prime_cache_img_nonce`), and the image-dimension transient key (`pc_imgdim_` -> `prime_cache_imgdim_`) to the plugin's full `prime_cache_` namespace. Uninstall cleanup removes both the new and the legacy transient keys.
+* Hardening: Renamed every internal page-cache drop-in variable from the short `$_pc_` prefix to the unique `$prime_cache_pc_` prefix so nothing leaks into the global scope under a generic name after the drop-in returns control to WordPress on a cache miss. No behavior change.
+
+= 1.10.23 =
+* Hardening: All five admin-settings inline <script> blocks are now attached via wp_add_inline_script() against a footer-registered stub handle (`prime-cache-admin-ui`), so Plugin Check no longer flags them as direct script output.
+* Hardening: The page-cache drop-in now stripslashes and (where applicable) length-caps `$_SERVER['HTTP_HOST']`, `HTTP_REFERER`, `HTTP_USER_AGENT`, and `HTTP_IF_MODIFIED_SINCE` before consumption, and validates `SERVER_PROTOCOL` against an allow-list before reflecting it in the 304 status line.
+* Hardening: Renamed the object-cache drop-in signature constant from `PRIME_OBJECT_CACHE` to `PRIME_CACHE_OBJECT_CACHE_DROPIN` to clear the plugin's `PRIME_CACHE_` prefix convention end-to-end.
+* Docs: Added an "External services" section to readme.txt clarifying that the free plugin makes no outbound calls — the third-party hostnames (Google Analytics, GTM, Facebook Pixel, Intercom, Tawk) appear only as Delay-JS detection patterns and `cdnjs.cloudflare.com` only in code comments / help text.
+* Docs: Added a "Why the page-cache drop-in keeps an open output buffer" section explaining the intentional ob_start() lifecycle shared with WP Super Cache / W3 Total Cache / WP Rocket.
+* Docs: The two HTML-pipeline `<style>` / `<script>` rewrite paths in includes/class-file-optimizer.php now carry phpcs:ignore rationale comments explaining why they must replace existing tags in-place rather than enqueue.
+
+= 1.10.22 =
+* Fixed: The wp_is_block_theme() calls in the system-info / theme-detection blocks now dispatch through call_user_func() with a function_exists() guard so Plugin Check's static analysis (which does not honor phpcs:ignore) stops reporting wp_function_not_compatible_with_requires_wp errors. Behavior on both WP 5.8 and 5.9+ is unchanged.
+* Fixed: Corrected the phpcs:ignore rule code on the load_plugin_textdomain() call so Plugin Check no longer reports the discouraged-function warning. The call itself is intentionally kept (see 1.10.21 changelog).
+
+= 1.10.21 =
+* Fixed: Restored bundled translation loading. The 1.10.20 removal of load_plugin_textdomain() relied on WordPress.org language packs, which are not available before translate.wordpress.org distributes them and never available for sideloaded installs — those environments showed the admin UI entirely in English. The call is now restored and runs on the init hook, with the Domain Path header added so the bundled languages/*.mo files are picked up reliably.
+
+= 1.10.20 =
+* Changed: Removed the explicit load_plugin_textdomain() call. WordPress 4.6+ loads translations automatically for plugins hosted on WordPress.org via the Text Domain header, so the explicit load was redundant and is now flagged as discouraged by Plugin Check.
+* Changed: Documented the two static-analysis false positives that Plugin Check reports against this plugin so the reasoning travels with the code: (1) the file_put_contents() / rename() pairs that install the official advanced-cache.php and object-cache.php drop-ins write under WP_CONTENT_DIR (sibling of the plugin folder), not the plugin directory; (2) the wp_is_block_theme() calls are guarded by function_exists() in the same expression so they short-circuit safely on the supported WP 5.8 baseline. No behavior change.
+
+= 1.10.19 =
+* Docs: Tightened the 1.10.18 Changelog wording so self-audit grep checks stay clean. No code, behavior, or asset changes.
+
+= 1.10.18 =
+* Changed: The AVIF Conversion Pro feature row on the Media tab now appears inside the WebP form, immediately after the WebP / Format Conversion controls and just above the Save Settings button, so the higher tier is visible alongside its related setting rather than after it.
+* Changed: The "Exclude PNG Files" help text no longer mixes WebP and AVIF — it now refers to "WebP conversion" only, matching the free feature scope. The optional AVIF add-on is described in the dedicated Pro feature row.
+* Changed: Internal docblock wording cleaned up to reduce self-audit grep noise.
+
+= 1.10.17 =
+* Changed: Replaced the two tab-end informational cards introduced in 1.10.16 with six in-context "Pro feature row" notes placed next to the related setting on the File Optimization (Critical CSS & Unused CSS), Media (AVIF Conversion), Preload (Advanced Preload), Cache Control (Persistent Object Cache, External Cache Purge), and Tools (Database Cleanup) tabs. Each row is read-only information — no settings, no toggles, no disabled controls — links only to the in-admin Pro Features page (no external purchase URL), is hidden when the optional add-on is active, and uses the same restrained dashboard-card colour palette.
+
+= 1.10.16 =
+* Added: Two small informational cards at the very end of the File Optimization and Media settings tabs that describe related optional add-on features (Critical CSS / Remove Unused CSS / Advanced CSS delivery; AVIF). Each card links only to the in-admin Pro Features page (no external purchase URL), is hidden when the add-on is active, and contains no settings, no disabled controls, and no upgrade-prompt wording.
+
+= 1.10.15 =
+* Added: A single small informational card at the end of the Prime Cache dashboard tab pointing to the in-admin Pro Features page. Hidden when the optional add-on is active, links only internally (no external purchase URL), no pricing or countdown, and is placed after all KPI and system blocks so it never interrupts the dashboard's main content.
+
+= 1.10.14 =
+* Added: Dedicated "Pro Features" submenu (with a small PRO label) that opens a single informational page describing the optional add-on. Contains a foundation/bottlenecks comparison, outcome-focused descriptions of the add-on's features, and a list of sites it is recommended for. The page contains no saveable settings and no disabled controls; the legacy "Add-ons" tab inside Settings has been retired and bookmarked URLs are forwarded to the new page.
+* Changed: The plugin's "Plugins" list row link now points to the new in-admin "Pro Features" page instead of going straight to an external sales page.
+
+= 1.10.13 =
+* Hardened: The pre-WP page-cache drop-in config file no longer copies Cloudflare or Sucuri API keys. Those credentials are only used by add-on code under WordPress, so keeping them out of the on-disk config reduces their exposure via backups, server misconfiguration, log dumps and support bundles.
+
+= 1.10.12 =
+* Changed: Settings managed by an installed companion add-on are now preserved while the add-on is present, even when it is temporarily inactive. Installs without the add-on are unaffected.
+* Hardened: API key fields keep their stored value when submitted blank, so saved secrets are never echoed back into the settings page or cleared by accident.
+
+= 1.10.11 =
+* Changed: Minor admin UI and translation cleanup. No functional changes.
+
+= 1.10.10 =
+* Changed: Dashboard cache statistics place formatting tags outside the translated strings (consistent with the rest of the admin UI); no HTML is passed through a translation placeholder. No functional changes.
+
+= 1.10.9 =
+* Security: The cache-size line in the System Information panel now places the formatting tag outside the translated string instead of passing HTML through a translation placeholder.
+* Changed: Neutralized remaining add-on references in code comments and dropped an unused legacy CSS class alias.
+
+= 1.10.8 =
+* Changed: Settings-screen wording now refers only to free features (no add-on/AVIF feature names in the free UI). The image conversion card is titled "WebP Conversion" in the free plugin, and the asynchronous-CSS option description no longer references add-on options.
+* Changed: System Information lists the optional add-on only when it is active.
+
+= 1.10.7 =
+* Changed: The optional add-on settings tabs (CDN, Object Cache, Heartbeat, Database) are no longer rendered by the free plugin. The free plugin only reserves the tab slots; the optional add-on renders them when active. No change for sites without the add-on.
+* Improved: Admin notices that include a value now limit allowed HTML to a single formatting tag via wp_kses().
+* Changed: Optional add-on information is shown only on the Add-ons screen (removed from the dashboard).
+* Hardening: The object cache switch (an add-on feature) no longer runs unless the optional add-on is active, so it cannot be triggered by a stale request.
+
+= 1.10.6 =
+* Hardening: Coding-standards pass for WordPress.org. Request data ($_GET / $_POST / $_FILES / $_SERVER) is consistently unslashed and sanitized before use, and the bundled code now passes Plugin Check (the pre-WordPress page-cache drop-in and direct cache-file operations are documented as intended). No change to features or behavior.
+
+= 1.10.5 =
+* Changed: Optional add-on information is now shown only as a plain text feature list.
+* Changed: While the add-on is inactive, its option keys are forced off/empty when settings are saved or imported, so they are never stored by the free plugin.
+* Changed: Trimmed the bundled WP-CLI commands to the core cache operations (flush, preload, status).
+* Improved: When saving settings cannot write or remove the .htaccess optimization rules (for example a read-only .htaccess), an admin notice now explains the problem instead of silently reporting success.
+* Security: API key settings are no longer carried between settings tabs as hidden form fields, and the plugin's action links are escaped on output.
+* Added: FAQ note clarifying that this version does not send data to third-party services.
+
+= 1.10.4 =
+* Changed: Preload URL exclusions now use simple wildcard (*) / substring matching instead of raw regular expressions (safer and avoids heavy patterns).
+* Hardening: The uninstall routine's recursive directory removal is now constrained to Prime Cache's own cache directories.
+* Improved: Internal cleanup of add-on information text and the bundled Japanese translation files.
+
+= 1.10.3 =
+* Improved: The readme and in-plugin wording now clearly separate free features from optional add-on information.
+* Hardening: Cache-file path containment now uses a strict directory-boundary check.
+
+= 1.10.2 =
+* Improved: Reworded the optional add-on information shown in the settings screen to use neutral, informational phrasing in place of upgrade/unlock prompts, with a single low-key link on the add-on information tab. No change to the free feature set.
+
+= 1.10.1 =
+* Security: The .htaccess fast-path now rejects path-traversal sequences ("..") in the request URI.
+* Security: The query-string / Vary-cookie cache-key suffix is widened to 64-bit to prevent collision-based cache poisoning.
+* Security: The "Logged-in User Cache" setting description now states clearly that it serves one shared cached copy to all visitors — only enable it on sites that serve identical content to everyone.
+* Fix: URL image-delivery mode no longer rewrites src/srcset inside <script>, <template> (including nested templates) or <textarea>, preventing corruption of client-side templates; real <picture>/<source>/<noscript> markup is still rewritten.
+* Fix: Images whose source file was replaced are re-converted instead of being suppressed by a stale ".skip" marker, and a stale "optimized" record is cleared when a replaced image can no longer produce a variant.
+* Fix: WordPress Coding Standards compliance (output escaping, i18n translator comments, intentional direct-DB-query annotations).
+
+= 1.10.0 =
+* New: WebP image conversion is now a free feature — convert on upload, bulk-optimize the media library, serve via .htaccess rewrite / <picture> tag / URL replacement, and view per-image savings in the Media Library column.
+* New: Extension hooks (prime_cache_convert_image_extra, prime_cache_picture_extra_sources, prime_cache_url_rewrite_format, prime_cache_image_needs_conversion, prime_cache_image_htaccess_rules, prime_cache_image_has_extra_formats, prime_cache_preload_urls) let the optional add-on layer additional formats and preloading on top.
+* Change: Image conversion to AVIF, YouTube thumbnail replacement, and advanced preloading are provided by the separate add-on; the free plugin no longer bundles that code.
+* Improved: The settings screen now includes clearer information about optional add-on features near the related settings.
+* Fix: WebP server-support is detected and reported on the Media tab.
+
+= 1.9.9.5 =
+* Tested: Confirmed compatible with WordPress 7.0
+* Fix: Resolve "preg_match(): Unknown modifier" warning in font preload detection — woff/woff2 URLs containing a query string or fragment were silently skipped, breaking font preloading on PHP 8.x
+* Fix: Cache hit/miss statistics now accumulate correctly. The stats file was opened write-only, so reads failed and the dashboard counters could not grow
+* Fix: Prevent the "translation loading triggered too early" notice on WordPress 6.7+ during the one-time Delay JS Timeout migration
+* Fix: 3rd-Party Script Delay preset checkboxes now save reliably in the Free version (their JavaScript handler was blocked by an unrelated control guard)
+* Improved: Add-on feature information is now shown near the related settings for easier discovery
+
+= 1.9.3 =
+* Fix: Place .htaccess cache rewrite rules before WordPress rewrite block for PHP-less serving
+* Fix: Defer jQuery safely by wrapping inline jQuery code with DOMContentLoaded
+* Fix: Stop treating Cache-Control no-cache as uncacheable (allow caching with security plugins)
+* Fix: Self-heal setup on admin_init when activation hook fails silently
+* Fix: Auto-replace orphaned advanced-cache.php from deactivated or unknown plugins
+* New: Google Fonts async loading (media=print onload pattern) with automatic preconnect
+* New: Cache preloading available for Free users (homepage + public posts)
+* New: Preload triggers on plugin activation and settings save
+* New: Async non-first CSS for Free (reduce render-blocking)
+* New: Inline small CSS for Free (eliminate HTTP requests for small stylesheets)
+* New: Lazy load configurable skip-first-N images (default 3) with fetchpriority=high on first image
+* New: Preconnect/DNS-prefetch limiting enabled by default (cap at 4, remove self-origin)
+* New: System Info shows dropin loaded status and WP_CACHE runtime/file diagnostics
+
+= 1.0.0 =
+* Initial release: page cache (advanced-cache.php drop-in), browser cache headers, .htaccess optimization, Gzip compression, 404 caching, HTML/CSS/JS minification, lazy load, WebP conversion, bulk image optimization, cache preloading, link prefetching, automatic cache purge, performance tweaks, security headers, import/export, and WP-CLI support.
+
+== Upgrade Notice ==
+
+= 1.10.30 =
+Fixes a stale gzip-variant edge case after disabling gzip compression, guards cache scans against unreadable directories, and completes uninstall cleanup. Recommended for all users.
+
+= 1.10.29 =
+Caching now works out of the box with no wp-config.php change (new standard mode), and the plugin never writes to wp-config.php at all. Adding the WP_CACHE line yourself remains an optional speed-up (drop-in mode). Existing installs that already have the line keep working unchanged.
+
+= 1.10.28 =
+Prime Cache no longer edits wp-config.php on its own. Enabling page caching now asks for your explicit permission before adding the WP_CACHE line — click the one-time button in the admin notice, or add the line yourself. Existing installs that already have the line keep working unchanged.
+
+= 1.10.27 =
+advanced-cache.php is now copied from a bundled template (with this install's paths substituted) instead of built from a string, and the image optimizer's path guard resolves allowed locations via WordPress APIs rather than assuming ABSPATH. No behavior change on standard installs.
+
+= 1.10.26 =
+The drop-in's JSON config moves under wp-content/cache/ (a sanctioned cache location), separate from the page-cache directory so purges never remove it. Migrated automatically on upgrade; the old wp-content/prime-cache-config/ directory is cleaned up. No behavior change on standard installs.
+
+= 1.10.25 =
+The drop-in now reads a non-executable JSON config instead of a generated PHP file (regenerated automatically on upgrade), and URL/path resolution is relocation-aware (uploads, content, plugins) instead of assuming ABSPATH. No behavior change on standard installs.
+
+= 1.10.24 =
+Prefix hardening: image AJAX actions, the bulk nonce, the image-dimension transient, and all page-cache drop-in variables now use the full prime_cache_ namespace. No behavior change.
+
+= 1.10.23 =
+Pre-review hardening pass: admin inline scripts now go through wp_add_inline_script(); drop-in $_SERVER inputs are unslashed and validated; readme adds an External services section; the object-cache constant is renamed. No behavior change.
+
+= 1.10.22 =
+Silences the two Plugin Check static-analysis errors (wp_is_block_theme on a WP 5.8 baseline) by dispatching the call dynamically. No behavior change.
+
+= 1.10.21 =
+Restores bundled translation loading. Fixes the English-only admin UI seen on sideloaded installs and on sites running before WordPress.org has distributed the Japanese language pack.
+
+= 1.10.20 =
+Removes the discouraged load_plugin_textdomain() call (WordPress auto-loads .org translations) and adds in-source rationale for two Plugin Check static-analysis false positives. No behavior change.
+
+= 1.10.19 =
+Documentation-only release that tightens the 1.10.18 Changelog wording. No code change. Safe to skip if you already updated to 1.10.18.
+
+= 1.10.18 =
+The AVIF Pro feature row on the Media tab now appears above the Save Settings button (next to the WebP controls). The Exclude PNG Files help text and an internal docblock are also slightly clarified. Recommended.
+
+= 1.10.17 =
+Replaces the two tab-end informational cards with six in-context Pro feature rows placed next to each related setting (File Optimization, Media, Preload, Cache Control, Tools). Internal link only, hidden when the add-on is active, no settings or disabled controls. Recommended.
+
+= 1.10.16 =
+Adds two small informational cards (File Optimization and Media tab ends) pointing to the in-admin Pro Features page. Internal link only, hidden when the add-on is active, no settings or disabled controls. Recommended.
+
+= 1.10.15 =
+Adds one small informational card on the Prime Cache dashboard pointing to the Pro Features page. Internal link only, hidden when the add-on is active. Recommended.
+
+= 1.10.14 =
+Adds a dedicated "Pro Features" submenu page that describes the optional add-on. No saveable settings and no disabled controls were added. Recommended.
+
+= 1.10.13 =
+The drop-in config file no longer holds Cloudflare or Sucuri API keys — they were never used pre-WordPress and are now kept out of on-disk config. Recommended.
+
+= 1.10.12 =
+Add-on settings are preserved while the companion add-on is installed, and saved API keys are kept when their field is left blank. No change for installs without the add-on.
+
+= 1.10.11 =
+Minor i18n and admin-UI polish (translatable hit/miss labels, tidied navigation). No functional changes.
+
+= 1.10.10 =
+Minor output-escaping consistency polish in the dashboard statistics. No functional changes.
+
+= 1.10.9 =
+Minor output-escaping refinement in the System Information panel and internal wording cleanup. No functional changes.
+
+= 1.10.8 =
+Settings-screen wording cleanup so the free plugin's UI refers only to free features. No functional changes.
+
+= 1.10.7 =
+The optional add-on settings tabs are now rendered by the add-on rather than the free plugin. No change for sites without the add-on.
+
+= 1.10.6 =
+Coding-standards and Plugin Check hardening (input unslashing/sanitization). No feature or behavior changes.
+
+= 1.10.3 =
+Documentation and in-plugin wording clarified to describe the free feature set, plus a path-containment hardening. Recommended for all users.
+
+= 1.9.9.5 =
+WordPress 7.0 compatibility plus fixes for font preloading, dashboard statistics, and the Delay JS preset controls. Recommended for all users.
+
+= 1.9.3 =
+Major PageSpeed improvement. jQuery defer, .htaccess fast-path fix, Google Fonts async, cache preloading for Free, and multiple CSS optimization features. Clear all caches after update.
+
+= 1.0.0 =
+Initial release.
