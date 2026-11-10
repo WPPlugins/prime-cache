@@ -7,6 +7,7 @@ class Prime_Cache_Admin_Settings {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_init', array( $this, 'handle_cf_dismiss' ) );
+		add_action( 'admin_init', array( $this, 'handle_review_actions' ) );
 		add_action( 'admin_init', array( $this, 'redirect_legacy_addons_tab' ) );
 		add_action( 'admin_notices', array( $this, 'show_notices' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
@@ -39,6 +40,34 @@ class Prime_Cache_Admin_Settings {
 		if ( isset( $_GET['pc_dismiss_cf_alert'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'pc_dismiss_cf' ) && current_user_can( 'manage_options' ) ) {
 			delete_option( 'prime_cache_cf_purge_failed' );
 			wp_safe_redirect( remove_query_arg( array( 'pc_dismiss_cf_alert', '_wpnonce' ) ) );
+			exit;
+		}
+	}
+
+	/**
+	 * Handle the one-time review-request banner actions.
+	 *
+	 * Two nonce-protected GET actions, both of which permanently silence the
+	 * banner (it is a once-only request, never shown again after either):
+	 * - pc_review_visit: mark done, then send the user to the WordPress.org
+	 *   review form (external host, so wp_redirect rather than wp_safe_redirect).
+	 * - pc_dismiss_review: mark done and return to the current screen.
+	 */
+	public function handle_review_actions() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		if ( isset( $_GET['pc_review_visit'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'pc_review' ) ) {
+			update_option( 'prime_cache_review_notice_done', 1, false );
+			// External destination — wp_safe_redirect would reject the host.
+			wp_redirect( 'https://wordpress.org/support/plugin/prime-cache/reviews/#new-post' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Intentional redirect to the plugin's public WordPress.org review page.
+			exit;
+		}
+
+		if ( isset( $_GET['pc_dismiss_review'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'pc_review' ) ) {
+			update_option( 'prime_cache_review_notice_done', 1, false );
+			wp_safe_redirect( remove_query_arg( array( 'pc_dismiss_review', '_wpnonce' ) ) );
 			exit;
 		}
 	}
@@ -2586,6 +2615,56 @@ class Prime_Cache_Admin_Settings {
 		}
 
 		$this->show_wp_cache_upgrade_notice();
+		$this->show_review_request_notice();
+	}
+
+	/**
+	 * One-time "please review" banner, shown once the plugin has been in use for
+	 * a week. Only appears on Prime Cache's own screens (never nags across the
+	 * whole admin), only for admins, and never again once the user reviews or
+	 * dismisses it. Pro users are not asked (the review is for the free listing).
+	 */
+	private function show_review_request_notice() {
+		if ( ! current_user_can( 'manage_options' ) || prime_cache_is_pro() ) {
+			return;
+		}
+
+		// Already reviewed or dismissed — never show again.
+		if ( get_option( 'prime_cache_review_notice_done' ) ) {
+			return;
+		}
+
+		// Confine to Prime Cache's own admin screens.
+		$screen = get_current_screen();
+		if ( ! $screen || false === strpos( $screen->id, 'prime-cache' ) ) {
+			return;
+		}
+
+		// Start the clock for installs that predate the install-time option
+		// (upgrades). This backfills "now" so existing users get the request a
+		// week from their first visit after updating, not immediately.
+		$install_time = (int) get_option( 'prime_cache_install_time' );
+		if ( ! $install_time ) {
+			add_option( 'prime_cache_install_time', time(), '', false );
+			return;
+		}
+
+		// Wait until the plugin has been installed for at least a week.
+		if ( ( time() - $install_time ) < 7 * DAY_IN_SECONDS ) {
+			return;
+		}
+
+		$review_url  = wp_nonce_url( add_query_arg( 'pc_review_visit', '1' ), 'pc_review' );
+		$dismiss_url = wp_nonce_url( add_query_arg( 'pc_dismiss_review', '1' ), 'pc_review' );
+
+		echo '<div class="notice notice-info is-dismissible"><p><strong>Prime Cache</strong><br>'
+			. esc_html__( "You've been using Prime Cache for a week — we hope it's making your site faster! If you're enjoying it, a quick review on WordPress.org would mean a lot and helps other people find the plugin.", 'prime-cache' )
+			. '</p><p>'
+			. '<a href="' . esc_url( $review_url ) . '" class="button button-primary" target="_blank" rel="noopener">'
+			. esc_html__( 'Leave a review', 'prime-cache' ) . '</a> '
+			. '<a href="' . esc_url( $dismiss_url ) . '" class="button-link" style="margin-left:8px;">'
+			. esc_html__( 'No thanks / already did', 'prime-cache' ) . '</a>'
+			. '</p></div>';
 	}
 
 	/**
