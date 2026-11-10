@@ -767,8 +767,18 @@ class Prime_Cache_File_Optimizer {
 			}
 		}
 
-		// Check defer exclusion list.
+		// Check defer exclusion list. Always exclude jQuery and its core
+		// dependencies: deferring them breaks the many inline scripts (printed
+		// by themes/plugins) that call jQuery()/$ during parsing, before a
+		// deferred jQuery has executed. The delay path force-excludes these
+		// too; keep the two consistent.
 		$defer_excl = $this->parse_list( $this->settings['exclude_defer_js'] );
+		$defer_excl[] = 'jquery';
+		$defer_excl[] = 'jquery-migrate';
+		// Google Site Kit webpack chunks must not be deferred out of order
+		// (see mark_preserved_scripts) — a deferred chunk runs after its
+		// siblings and throws "googlesitekit is not defined".
+		$defer_excl[] = 'google-site-kit';
 		if ( $this->matches_patterns( $src, $defer_excl ) ) {
 			return $tag;
 		}
@@ -867,6 +877,14 @@ class Prime_Cache_File_Optimizer {
 			'/jquery-migrate.min.js',
 			// WP Consent API (third-party scripts gate on its readiness).
 			'wp-consent-api',
+			// Google Site Kit — a multi-chunk webpack app whose runtime,
+			// vendor, and module bundles must load in their original order and
+			// share the same `window.googlesitekit` / webpackChunk registry.
+			// Combining, delaying, or deferring any chunk desynchronizes the
+			// registry and throws "googlesitekit is not defined". Only the
+			// base-data handle carries an inline block (auto-detected above);
+			// the sibling chunks do not, so match the plugin path directly.
+			'google-site-kit',
 		);
 
 		// Auto-detect external scripts paired with inline localize / add-inline
@@ -966,6 +984,9 @@ class Prime_Cache_File_Optimizer {
 		$excl[] = 'consent_api';
 		// Cocoon theme.
 		$excl[] = 'cocoon_localize_script_options';
+		// Google Site Kit — multi-chunk webpack app; delaying any chunk
+		// desynchronizes its shared registry ("googlesitekit is not defined").
+		$excl[] = 'google-site-kit';
 
 		// Safe mode: exclude local scripts.
 		$safe_mode = ! empty( $s['delay_js_safe_mode'] );
@@ -1380,7 +1401,11 @@ class Prime_Cache_File_Optimizer {
 			if ( empty( $pattern ) ) {
 				continue;
 			}
-			if ( false !== strpos( $subject, $pattern ) ) {
+			// Case-insensitive: users naturally type "jQuery" while the script
+			// URL is "jquery.min.js". A case-sensitive match silently fails to
+			// exclude it, so jQuery gets deferred/delayed and the page breaks.
+			// The wildcard branch below already matches case-insensitively.
+			if ( false !== stripos( $subject, $pattern ) ) {
 				return true;
 			}
 			// Support wildcard.
