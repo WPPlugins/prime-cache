@@ -3,7 +3,7 @@
  * Plugin Name: Prime Cache – Page Cache on Activation & One-Click Speed Optimization
  * Plugin URI:  https://raplsworks.com/plugins/prime-cache/
  * Description: Page caching that works the moment you activate it, plus one-click speed tuning. Runs on shared hosting without editing wp-config.php.
- * Version: 1.10.67
+ * Version: 1.10.68
  * Requires PHP: 7.4
  * Author: rapls
  * Author URI:  https://raplsworks.com/
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PRIME_CACHE_VERSION', '1.10.67' );
+define( 'PRIME_CACHE_VERSION', '1.10.68' );
 define( 'PRIME_CACHE_FILE', __FILE__ );
 define( 'PRIME_CACHE_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -55,6 +55,29 @@ if ( ! defined( 'PRIME_CACHE_SERVING' )
  */
 function prime_cache_is_pro() {
 	return (bool) apply_filters( 'prime_cache_is_pro', false );
+}
+
+/**
+ * Tag a raplsworks.com link so a visit from inside the plugin can be told
+ * apart in the site's analytics. Nothing is sent: the tags are part of the
+ * link the administrator chooses to follow, and name only where it sits.
+ * Only for raplsworks.com -- never WordPress.org, GitHub or anyone else.
+ *
+ * @param string $url     raplsworks.com URL (an existing query string is kept).
+ * @param string $medium  Where the link sits: settings, plugin-row, ...
+ * @param string $content Which of several links in the same place, if any.
+ * @return string Unescaped; pass it through esc_url() on output.
+ */
+function prime_cache_utm_url( $url, $medium, $content = '' ) {
+	$args = array(
+		'utm_source'   => 'plugin',
+		'utm_medium'   => $medium,
+		'utm_campaign' => 'prime-cache',
+	);
+	if ( '' !== $content ) {
+		$args['utm_content'] = $content;
+	}
+	return add_query_arg( $args, $url );
 }
 
 // Core classes (always loaded).
